@@ -409,109 +409,55 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
   </div>
 </section>
 
-<!-- ORDER FORM -->
-<section class="order-section" id="order-form">
-  <h2>Fill the form below to place your order</h2>
-  <p class="order-note">
-    Failed delivery leads to great loss for us.<br>
-    Please Only order if you would be able to pay!<br><br>
-    <strong>PRICE: ₦44,000</strong>
-  </p>
-
-  <form class="order-form" id="orderForm" action="https://formspree.io/f/meaqkdnr" method="POST">
-    <input type="hidden" name="_subject" value="New Y13 Smart Watch Order">
-    <input type="hidden" name="page_source" value="Y13 Smart Watch Landing Page">
-
-    <input type="text" name="Full Name" class="cart-field" placeholder="Full Name*" required>
-   <input type="tel" id="phone" name="phone" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" placeholder="Phone Number" required />
-    <input type="text" name="Address" class="cart-field" placeholder="Address*" required>
-      <div class="row-50">
-      <input type="text" name="Town" placeholder="Town*" required>
-      <input type="text" name="State" placeholder="State*" required>
-    </div>
-    <button type="submit">ORDER NOW</button>
-  </form>
-
-  <p id="form-success">Thank you for taking the time to complete this form. We'll be in touch shortly!</p>
-  <p id="form-error" style="display:none; color:#ff6b6b; text-align:center; margin-top:16px;"></p>
-
-  <p class="free-delivery-note">(Free Delivery Nationwide)</p>
-  <p class="final-price-note">Failed delivery leads to great loss for us. Please only order if you are available and ready to pay.<br><br>PRICE: <strong>₦44,000</strong></p>
-</section>
+<!-- SmartBRMs Order Form -->
+<div style="width:100%;max-width:600px;margin:0 auto;overflow:hidden">
+  <iframe
+    id="smartbrms-form-116"
+    src="https://ecom.smartbrms.com/best_ads/form_view.php?fid=116"
+    width="100%"
+    height="1400"
+    frameborder="0"
+    scrolling="no"
+    allowtransparency="true"
+    loading="eager"
+    style="border:none;width:100%;display:block;overflow:hidden;min-height:500px"
+  ></iframe>
+</div>
 
 <script>
-  const form = document.getElementById('orderForm');
-  const errorMsg = document.getElementById('form-error');
-  const cartFields = Array.from(document.querySelectorAll('.cart-field'));
-  const PRODUCT_NAME = 'Y13 Smart Watch';
+(function(){
 
-  let orderCompleted = false;
-  let cartAbandonTracked = false;
+  var iframe=document.getElementById('smartbrms-form-116');
+  var expectedOrigin='https://ecom.smartbrms.com';
 
-  function cartFieldsFilled() {
-    return cartFields.every(el => el.value.trim().length > 0);
-  }
+  window.addEventListener('message',function(e){
 
-  // Fires once per visit, only if Name + Phone + Address are filled and
-  // the order was never successfully submitted. Sends both a Facebook
-  // Pixel event and a TikTok Pixel event, plus a direct beacon-style
-  // image request to Facebook as a reliability fallback, since
-  // script-based pixel calls can be cut off during page unload.
-  function trackAbandonedCart(reason) {
-    if (cartAbandonTracked || orderCompleted) return;
-    if (!cartFieldsFilled()) return;
-    cartAbandonTracked = true;
+    if(e.origin!==expectedOrigin)return;
+    if(!e.data||!e.data.type)return;
 
-    if (typeof fbq === 'function') {
-      fbq('trackCustom', 'AbandonedCart', { content_name: PRODUCT_NAME, reason: reason });
+    if(e.data.type==='sbrmsRedirect'&&e.data.url){
+      window.top.location.href=e.data.url;
+      return;
     }
-    if (typeof ttq !== 'undefined' && typeof ttq.track === 'function') {
-      ttq.track('AbandonedCart', { content_name: PRODUCT_NAME, reason: reason });
-    }
-    try {
-      const img = new Image();
-      img.src = 'https://www.facebook.com/tr?id=4639093396412135&ev=AbandonedCart&noscript=1'
-        + '&cd[content_name]=' + encodeURIComponent(PRODUCT_NAME)
-        + '&cd[reason]=' + encodeURIComponent(reason);
-    } catch (e) { /* ignore */ }
-  }
 
-  window.addEventListener('pagehide', () => trackAbandonedCart('left_page'));
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') trackAbandonedCart('left_page');
+    if(e.data.type==='sbrmsFvHeight'){
+
+      var h=parseInt(e.data.height,10);
+
+    if(!isNaN(h)&&h>0){
+
+  h=Math.max(500,h+30);
+
+  iframe.style.height=h+'px';
+  iframe.setAttribute('height',String(h));
+
+}
+
+    }
+
   });
 
-  form.addEventListener('submit', async function (e) {
-    e.preventDefault();
-    errorMsg.style.display = 'none';
-    const btn = form.querySelector('button[type="submit"]');
-    const originalText = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = 'Sending...';
-    try {
-      const res = await fetch(form.action, {
-        method: 'POST',
-        headers: { 'Accept': 'application/json' },
-        body: new FormData(form)
-      });
-      if (res.ok) {
-        orderCompleted = true;
-        window.location.href = 'thank-you.html';
-        return;
-      }
-      // Show the real reason it failed, instead of a generic message.
-      const data = await res.json().catch(() => ({}));
-      errorMsg.textContent = data.error || 'Submission was rejected. Please try again or contact us directly.';
-      errorMsg.style.display = 'block';
-      trackAbandonedCart('submission_failed');
-    } catch (err) {
-      errorMsg.textContent = 'Could not reach the order service. Please check your connection and try again.';
-      errorMsg.style.display = 'block';
-      trackAbandonedCart('network_error');
-    }
-    btn.disabled = false;
-    btn.textContent = originalText;
-  });
+})();
 </script>
 
 </body>
